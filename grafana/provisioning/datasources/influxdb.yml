@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB_Galshan
+    uid: galshan-influxdb
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    jsonData:
+      version: Flux
+      organization: galshan
+      defaultBucket: android_metrics
+      tlsSkipVerify: true
+    secureJsonData:
+      token: galshan-super-secret-token
+    isDefault: true
+    editable: false

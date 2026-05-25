@@ -1,0 +1,294 @@
+{
+  "annotations": { "list": [] },
+  "description": "Android NDK video processing app — battery, temperature, frame time, app status",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "templating": {
+    "list": [
+      {
+        "name": "device",
+        "label": "Device",
+        "type": "custom",
+        "query": "192.168.1.101,192.168.1.102,192.168.1.103,192.168.1.104,192.168.1.105,192.168.1.106,192.168.1.107,192.168.1.108,192.168.1.109,192.168.1.110",
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": false,
+        "hide": 0,
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "options": [
+          { "selected": true,  "text": "All",             "value": "$__all"        },
+          { "selected": false, "text": "192.168.1.101",   "value": "192.168.1.101" },
+          { "selected": false, "text": "192.168.1.102",   "value": "192.168.1.102" },
+          { "selected": false, "text": "192.168.1.103",   "value": "192.168.1.103" },
+          { "selected": false, "text": "192.168.1.104",   "value": "192.168.1.104" },
+          { "selected": false, "text": "192.168.1.105",   "value": "192.168.1.105" },
+          { "selected": false, "text": "192.168.1.106",   "value": "192.168.1.106" },
+          { "selected": false, "text": "192.168.1.107",   "value": "192.168.1.107" },
+          { "selected": false, "text": "192.168.1.108",   "value": "192.168.1.108" },
+          { "selected": false, "text": "192.168.1.109",   "value": "192.168.1.109" },
+          { "selected": false, "text": "192.168.1.110",   "value": "192.168.1.110" }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "gauge",
+      "title": "Battery (latest)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 10 },
+      "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 100, "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red",    "value": null },
+              { "color": "yellow", "value": 20 },
+              { "color": "green",  "value": 50 }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [{
+        "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+        "query": "from(bucket: \"android_metrics\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"battery_pct\")\n  |> filter(fn: (r) => r[\"device\"] =~ /${device}/)\n  |> last()",
+        "refId": "A"
+      }]
+    },
+    {
+      "id": 2,
+      "type": "gauge",
+      "title": "Temperature (latest)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 10 },
+      "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 80, "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green",  "value": null },
+              { "color": "yellow", "value": 45 },
+              { "color": "red",    "value": 60 }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [{
+        "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+        "query": "from(bucket: \"android_metrics\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"temperature_c\")\n  |> filter(fn: (r) => r[\"device\"] =~ /${device}/)\n  |> last()",
+        "refId": "A"
+      }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "App Status (per device)",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "text": "OFFLINE", "color": "red",   "index": 0 },
+                "1": { "text": "ACTIVE",  "color": "green", "index": 1 }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": { "titleSize": 14, "valueSize": 20 }
+      },
+      "targets": [{
+        "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+        "query": "import \"array\"\n\nbaseline = array.from(rows: [\n  {_time: 2020-01-01T00:00:00Z, _value: 0, _field: \"status\", device: \"192.168.1.101\"},\n  {_time: 2020-01-01T00:00:00Z, _value: 0, _field: \"status\", device: \"192.168.1.102\"},\n  {_time: 2020-01-01T00:00:00Z, _value: 0, _field: \"status\", device: \"192.168.1.103\"},\n  {_time: 2020-01-01T00:00:00Z, _value: 0, _field: \"status\", device: \"192.168.1.104\"},\n  {_time: 2020-01-01T00:00:00Z, _value: 0, _field: \"status\", device: \"192.168.1.105\"},\n  {_time: 2020-01-01T00:00:00Z, _value: 0, _field: \"status\", device: \"192.168.1.106\"},\n  {_time: 2020-01-01T00:00:00Z, _value: 0, _field: \"status\", device: \"192.168.1.107\"},\n  {_time: 2020-01-01T00:00:00Z, _value: 0, _field: \"status\", device: \"192.168.1.108\"},\n  {_time: 2020-01-01T00:00:00Z, _value: 0, _field: \"status\", device: \"192.168.1.109\"},\n  {_time: 2020-01-01T00:00:00Z, _value: 0, _field: \"status\", device: \"192.168.1.110\"}\n])\n\nactive = from(bucket: \"android_metrics\")\n  |> range(start: -2m)\n  |> filter(fn: (r) => r._measurement == \"frame\" and r._field == \"processing_ms\")\n  |> group(columns: [\"device\"])\n  |> count()\n  |> map(fn: (r) => ({_time: now(), _value: 1, _field: \"status\", device: r.device}))\n\nunion(tables: [baseline, active])\n  |> group(columns: [\"device\"])\n  |> last()\n  |> filter(fn: (r) => r[\"device\"] =~ /${device}/)",
+        "refId": "A"
+      }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Battery Over Time",
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 18 },
+      "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent", "min": 0, "max": 100,
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 10, "spanNulls": false },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red",    "value": null },
+              { "color": "yellow", "value": 20 },
+              { "color": "green",  "value": 50 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "none" },
+        "legend": { "displayMode": "list", "placement": "bottom", "calcs": ["min", "max", "mean"] }
+      },
+      "targets": [{
+        "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+        "query": "from(bucket: \"android_metrics\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"battery_pct\")\n  |> filter(fn: (r) => r[\"device\"] =~ /${device}/)\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)",
+        "refId": "A"
+      }]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Temperature Over Time",
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 18 },
+      "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius", "min": 0,
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 10, "spanNulls": false },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green",  "value": null },
+              { "color": "yellow", "value": 45 },
+              { "color": "red",    "value": 60 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "none" },
+        "legend": { "displayMode": "list", "placement": "bottom", "calcs": ["min", "max", "mean"] }
+      },
+      "targets": [{
+        "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+        "query": "from(bucket: \"android_metrics\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\" and r._field == \"temperature_c\")\n  |> filter(fn: (r) => r[\"device\"] =~ /${device}/)\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)",
+        "refId": "A"
+      }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Frame Processing Time (ms)",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 28 },
+      "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms", "min": 0,
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 5, "spanNulls": false },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green",  "value": null },
+              { "color": "yellow", "value": 25 },
+              { "color": "red",    "value": 50 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "none" },
+        "legend": { "displayMode": "list", "placement": "bottom", "calcs": ["mean", "max"] }
+      },
+      "targets": [{
+        "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+        "query": "from(bucket: \"android_metrics\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"frame\" and r._field == \"processing_ms\")\n  |> filter(fn: (r) => r[\"device\"] =~ /${device}/)\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)",
+        "refId": "A"
+      }]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "App Activity (1 = Active / 0 = Offline)",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 38 },
+      "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 1.1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 40,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter"
+          },
+          "color": { "mode": "palette-classic" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red",   "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "text": "Offline", "color": "red",   "index": 0 },
+                "1": { "text": "Active",  "color": "green", "index": 1 }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "multi", "sort": "none" },
+        "legend": { "displayMode": "list", "placement": "bottom", "calcs": [] }
+      },
+      "targets": [{
+        "datasource": { "type": "influxdb", "uid": "galshan-influxdb" },
+        "query": "from(bucket: \"android_metrics\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"frame\" and r._field == \"processing_ms\")\n  |> filter(fn: (r) => r[\"device\"] =~ /${device}/)\n  |> aggregateWindow(every: 1m, fn: count, createEmpty: true)\n  |> fill(value: 0)\n  |> map(fn: (r) => ({r with _value: if r._value >= 1 then 1 else 0}))",
+        "refId": "A"
+      }]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["android", "ndk", "galshan"],
+  "time": { "from": "now-24h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Galshan Android Monitor",
+  "uid": "galshan-android-v1",
+  "version": 3
+}
